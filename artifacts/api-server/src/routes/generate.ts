@@ -66,6 +66,9 @@ Requirements:
           { role: "system", content: systemMessage },
           { role: "user", content: userMessage },
         ],
+        chat_template_kwargs: {
+          enable_thinking: false,
+        },
         temperature: 0.7,
         max_tokens: 2048,
       }),
@@ -81,6 +84,7 @@ Requirements:
     const data = (await response.json()) as {
       choices: Array<{ message: { content: string } }>;
     };
+    console.log(JSON.stringify(data));
 
     const content = data.choices?.[0]?.message?.content ?? "";
 
