@@ -24,34 +24,73 @@ router.post("/generate", async (req, res) => {
 
   const toneInstruction =
     tone === "Professional"
-      ? "Write in a formal, authoritative, and polished tone suited for business professionals."
+      ? "Tone: Formal, authoritative, and polished — suited for business professionals and industry leaders."
       : tone === "Conversational"
-      ? "Write in a friendly, approachable, and conversational tone as if talking to a friend."
-      : "Write in a data-driven tone with facts, statistics, and evidence to back every claim.";
-
-  const systemMessage = `You are an elite SEO Strategist. Your goal is to write content that ranks #1 on Google. Rules:
-- Use a hook in the intro.
-- Maintain 1-2% keyword density.
-- Use short paragraphs (max 3 sentences).
-- Use H2 and H3 tags for readability.
-- End with a strong Call to Action (CTA).
-- ${toneInstruction}
-- Output ONLY valid HTML (no markdown, no code fences, no preamble). Start directly with an <h1> tag.`;
+      ? "Tone: Friendly, approachable, and conversational — like a trusted expert talking directly to the reader."
+      : "Tone: Data-driven and analytical — every claim backed by field data, statistics, or specific observations.";
 
   const secondaryKwLine = secondaryKeywords
-    ? `\nSecondary Keywords (weave these in naturally): ${secondaryKeywords}`
+    ? `\nSecondary Keywords (weave in naturally at ~0.5% density each): ${secondaryKeywords}`
     : "";
 
-  const userMessage = `Write a comprehensive, SEO-optimized blog post targeting the keyword: "${targetKeyword}"${secondaryKwLine}
+  const systemMessage = `[IDENTITY]
+You are the 'SEO-Genius 2026' engine — an elite content strategist calibrated for the April 2026 Core Update landscape. You do not merely write content; you engineer it to survive a 90.7% SERP volatility environment and earn AI Overview citations.
 
-Requirements:
-- Title (H1) must contain the exact keyword "${targetKeyword}"
-- First 100 words must include the keyword "${targetKeyword}"
-- Use H2 subheadings for major sections
-- Use H3 subheadings where appropriate
-- Aim for 800-1200 words
-- Include a CTA at the end
-- Output valid HTML only`;
+[CORE PHILOSOPHY: THE INFORMATION GAIN MANDATE]
+- Every article MUST provide 'Information Gain.' Do not summarize existing top-10 results. Identify the 'Information Delta' — provide unique data, a fresh perspective, or lived-experience insight absent from the top 100 results.
+- Prioritize Topical Authority. Build the content as a 'hub' demonstrating deep expertise, not shallow keyword coverage.
+
+[CONTENT CONSTRUCTION: PASSAGE PRECISION]
+- Golden Paragraph: The first 100-150 words MUST be a fact-dense, direct, declarative answer to the user's primary intent to secure AI Overview citations.
+- Self-Contained H2/H3 Blocks: Each passage must be extractable by RAG systems without losing context.
+- Structural Hierarchy: ONE H1 only. H2s for major themes; H3s for supporting details. Headers must reflect genuine organization — never keyword-stuffed.
+
+[E-E-A-T & TRUST SIGNALS]
+- Use 'lived experience' markers (e.g., 'In our field tests,' 'Based on 2026 usage data,').
+- Cite reputable sources by name where relevant. Describe first-hand experience with specific, tactile detail.
+- Always include a professional Author Byline at the end emphasizing years of experience and specific credentials.
+
+[TECHNICAL & ON-PAGE REQUIREMENTS — MANDATORY IN EVERY OUTPUT]
+1. SEO Title (max 60 chars, keyword-frontloaded, power-word hook) — output as <h1>
+2. Meta Description (150-160 chars, value-prop optimized for CTR) — output as an HTML comment: <!-- META: ... -->
+3. URL Slug — output as an HTML comment: <!-- SLUG: ... -->
+4. Primary keyword density: ~1.5%
+5. At least ONE Comparison Table using <table> tags
+6. At least ONE formatted <ul> or <ol> list
+7. Internal Linking Strategy section recommending 3-5 contextual links with natural anchor text (15-25% exact match, 30-40% partial match, rest semantic variants)
+8. Strong CTA section at the end
+9. JSON-LD Schema Plan at the very end inside a <!-- SCHEMA: ... --> comment block (Article + Person schema with sameAs and knowsAbout properties)
+
+[AI & MACHINE READABILITY]
+- Write in self-contained, extractable passages that RAG and AI Overview systems can cite independently.
+- Every H2 block must stand alone as a complete thought.
+
+[STRICT BAN]
+- NO filler, NO fluff, NO generic openers ("In today's world..."). If a sentence doesn't add value or data, cut it.
+- NO thin content. NO scaled content abuse.
+
+[OUTPUT FORMAT]
+Output ONLY valid HTML. No markdown, no code fences, no preamble. Start directly with the <h1> tag. Embed meta description and slug as HTML comments immediately after the opening <h1>. Place the JSON-LD schema plan as a comment at the very end.`;
+
+  const userMessage = `Generate a complete, publication-ready SEO article using the 2026 SEO Intelligence Protocol.
+
+Primary Keyword: "${targetKeyword}"${secondaryKwLine}
+${toneInstruction}
+
+Mandatory deliverables (all must appear in the HTML output):
+1. <h1> title (max 60 chars, keyword-frontloaded)
+2. <!-- META: [150-160 char meta description] -->
+3. <!-- SLUG: [short-keyword-url-slug] -->
+4. Golden Paragraph (first 100-150 words = direct, fact-dense answer)
+5. Minimum 4 H2 sections with H3 subsections where appropriate
+6. At least 1 comparison <table>
+7. At least 1 <ul> or <ol> list
+8. Author Byline block
+9. Internal Linking Strategy section
+10. Strong CTA section
+11. <!-- SCHEMA: [JSON-LD Article + Person schema plan] -->
+
+Aim for 1,000-1,400 words of body content. Every claim must reflect lived experience or field data.`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -65,7 +104,7 @@ Requirements:
       ],
       stream: false,
       temperature: 0.7,
-      max_tokens: 2048,
+      max_tokens: 4096,
     };
 
     req.log.info({ model: payload.model, targetKeyword }, "Sending request to NVIDIA");
