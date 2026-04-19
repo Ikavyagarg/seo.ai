@@ -79,6 +79,15 @@ components:
           type: string
           enum: [Professional, Conversational, Data-Driven]
           description: Writing tone for the blog post
+        primaryDensity:
+          type: number
+          description: Target primary keyword density percentage (0.5–5.0)
+        secondaryDensity:
+          type: number
+          description: Target secondary keyword density percentage (0.5–5.0)
+        contentBrief:
+          type: string
+          description: User-provided content brief with specific pointers, data points, or Do's and Don'ts
       required:
         - targetKeyword
         - tone

@@ -28,6 +28,20 @@ export const GenerateContentBody = zod.object({
   tone: zod
     .enum(["Professional", "Conversational", "Data-Driven"])
     .describe("Writing tone for the blog post"),
+  primaryDensity: zod
+    .number()
+    .optional()
+    .describe("Target primary keyword density percentage (0.5–5.0)"),
+  secondaryDensity: zod
+    .number()
+    .optional()
+    .describe("Target secondary keyword density percentage (0.5–5.0)"),
+  contentBrief: zod
+    .string()
+    .optional()
+    .describe(
+      "User-provided content brief with specific pointers, data points, or Do's and Don'ts",
+    ),
 });
 
 export const GenerateContentResponse = zod.object({

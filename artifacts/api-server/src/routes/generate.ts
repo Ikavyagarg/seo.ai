@@ -13,7 +13,7 @@ router.post("/generate", async (req, res) => {
     return;
   }
 
-  const { targetKeyword, secondaryKeywords, tone } = parsed.data;
+  const { targetKeyword, secondaryKeywords, tone, primaryDensity, secondaryDensity, contentBrief } = parsed.data;
 
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
@@ -29,8 +29,15 @@ router.post("/generate", async (req, res) => {
       ? "Tone: Friendly, approachable, and conversational — like a trusted expert talking directly to the reader."
       : "Tone: Data-driven and analytical — every claim backed by field data, statistics, or specific observations.";
 
+  const effectivePrimaryDensity = primaryDensity ?? 1.5;
+  const effectiveSecondaryDensity = secondaryDensity ?? 1.3;
+
   const secondaryKwLine = secondaryKeywords
-    ? `\nSecondary Keywords (weave in naturally at ~0.5% density each): ${secondaryKeywords}`
+    ? `\nSecondary Keywords (weave in naturally at exactly ${effectiveSecondaryDensity}% density each): ${secondaryKeywords}`
+    : "";
+
+  const contentBriefSection = contentBrief?.trim()
+    ? `\n\nCONTENT BRIEF (HIGHEST PRIORITY — these are the user's specific pointers, data points, and requirements. You MUST integrate ALL of them as the core factual foundation of the article):\n${contentBrief.trim()}`
     : "";
 
   const systemMessage = `[IDENTITY]
@@ -76,6 +83,8 @@ Output ONLY valid HTML. No markdown, no code fences, no preamble. Start directly
 
 Primary Keyword: "${targetKeyword}"${secondaryKwLine}
 ${toneInstruction}
+
+STRICT TECHNICAL CONSTRAINT: The user has requested a Primary Keyword density of exactly ${effectivePrimaryDensity}% and a Secondary Keyword density of exactly ${effectiveSecondaryDensity}%. You must distribute these keywords naturally but precisely throughout the article to hit these targets.${contentBriefSection}
 
 Mandatory deliverables (all must appear in the HTML output):
 1. <h1> title (max 60 chars, keyword-frontloaded)

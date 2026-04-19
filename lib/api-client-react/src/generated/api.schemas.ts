@@ -28,6 +28,12 @@ export interface GenerateRequest {
   secondaryKeywords?: string;
   /** Writing tone for the blog post */
   tone: GenerateRequestTone;
+  /** Target primary keyword density percentage (0.5–5.0) */
+  primaryDensity?: number;
+  /** Target secondary keyword density percentage (0.5–5.0) */
+  secondaryDensity?: number;
+  /** User-provided content brief with specific pointers, data points, or Do's and Don'ts */
+  contentBrief?: string;
 }
 
 export interface GenerateResponse {
