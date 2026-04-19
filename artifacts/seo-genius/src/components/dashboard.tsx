@@ -54,8 +54,14 @@ export default function Dashboard() {
           setSeoScore(calcSeoScore(result.content, targetKeyword));
           toast({ title: "Success", description: "Content generated successfully." });
         },
-        onError: () => {
-          toast({ title: "Error", description: "Failed to generate content. Please try again.", variant: "destructive" });
+        onError: (err: unknown) => {
+          const message =
+            err instanceof Error
+              ? err.message
+              : typeof err === "object" && err !== null && "error" in err
+              ? String((err as { error: unknown }).error)
+              : "Failed to generate content. Please try again.";
+          toast({ title: "Generation Failed", description: message, variant: "destructive" });
         }
       }
     );
