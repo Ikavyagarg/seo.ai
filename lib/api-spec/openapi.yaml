@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SEO-Genius API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: seo
+    description: SEO content generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /generate:
+    post:
+      operationId: generateContent
+      tags: [seo]
+      summary: Generate SEO blog content
+      description: Generates an SEO-optimized blog post using NVIDIA AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: Generated SEO content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,38 @@ components:
           type: string
       required:
         - status
-
+    GenerateRequest:
+      type: object
+      properties:
+        targetKeyword:
+          type: string
+          description: The primary SEO keyword to target
+        secondaryKeywords:
+          type: string
+          description: Secondary/supporting keywords (comma-separated or freeform)
+        tone:
+          type: string
+          enum: [Professional, Conversational, Data-Driven]
+          description: Writing tone for the blog post
+      required:
+        - targetKeyword
+        - tone
+    GenerateResponse:
+      type: object
+      properties:
+        content:
+          type: string
+          description: The generated SEO-optimized blog post in HTML format
+        wordCount:
+          type: integer
+          description: Total word count of generated content
+      required:
+        - content
+        - wordCount
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

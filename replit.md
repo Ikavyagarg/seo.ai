@@ -25,3 +25,19 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### SEO-Genius (`artifacts/seo-genius`)
+- React + Vite frontend at `/` (previewPath: `/`)
+- Full SEO content engine dashboard
+- Two-panel layout: sidebar inputs + content preview
+- Live SEO score checker (keyword in title, first 100 words, H2s)
+- Copy to clipboard functionality
+- Dark theme with teal accent colors
+
+### API Server (`artifacts/api-server`)
+- Express 5 backend at `/api`
+- `POST /api/generate` — calls NVIDIA API (google/gemma-3-27b-it model) with SEO system prompt
+- Uses `NVIDIA_API_KEY` secret and optional `NVIDIA_MODEL` env var
+- System prompt enforces: hook intro, 1-2% keyword density, short paragraphs, H2/H3 structure, CTA

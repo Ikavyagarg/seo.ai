@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SEO-Genius"
+version = "1.0.0"
+id = "artifacts/seo-genius"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25400
+
+[services.development]
+run = "pnpm --filter @workspace/seo-genius run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/seo-genius", "run", "build" ]
+publicDir = "artifacts/seo-genius/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25400"
+BASE_PATH = "/"
