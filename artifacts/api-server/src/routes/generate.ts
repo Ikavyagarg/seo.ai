@@ -4,7 +4,7 @@ import { GenerateContentBody } from "@workspace/api-zod";
 const router = Router();
 
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const TIMEOUT_MS = 29_000;
+const TIMEOUT_MS = 120_000;
 
 router.post("/generate", async (req, res) => {
   const parsed = GenerateContentBody.safeParse(req.body);
@@ -58,14 +58,11 @@ Requirements:
 
   try {
     const payload = {
-      model: "google/gemma-4-31b-it",
+      model: process.env.NVIDIA_MODEL ?? "meta/llama-3.1-8b-instruct",
       messages: [
         { role: "system", content: systemMessage },
         { role: "user", content: userMessage },
       ],
-      chat_template_kwargs: {
-        enable_thinking: false,
-      },
       stream: false,
       temperature: 0.7,
       max_tokens: 2048,
