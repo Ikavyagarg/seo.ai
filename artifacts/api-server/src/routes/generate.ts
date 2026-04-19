@@ -4,7 +4,7 @@ import { GenerateContentBody } from "@workspace/api-zod";
 const router = Router();
 
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const MODEL = process.env.NVIDIA_MODEL ?? "google/gemma-3-27b-it";
+const MODEL = process.env.NVIDIA_MODEL ?? "google/gemma-4-31b-it";
 
 router.post("/generate", async (req, res) => {
   const parsed = GenerateContentBody.safeParse(req.body);
@@ -30,10 +30,10 @@ router.post("/generate", async (req, res) => {
       : "Write in a data-driven tone with facts, statistics, and evidence to back every claim.";
 
   const systemMessage = `You are an elite SEO Strategist. Your goal is to write content that ranks #1 on Google. Rules:
-- Use a compelling hook in the intro.
-- Maintain 1-2% keyword density for the target keyword.
-- Use short paragraphs (max 3 sentences each).
-- Use H2 and H3 tags for structure and readability.
+- Use a hook in the intro.
+- Maintain 1-2% keyword density.
+- Use short paragraphs (max 3 sentences).
+- Use H2 and H3 tags for readability.
 - End with a strong Call to Action (CTA).
 - ${toneInstruction}
 - Output ONLY valid HTML (no markdown, no code fences, no preamble). Start directly with an <h1> tag.`;
