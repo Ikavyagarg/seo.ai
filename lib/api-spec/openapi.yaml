@@ -88,6 +88,9 @@ components:
         contentBrief:
           type: string
           description: User-provided content brief with specific pointers, data points, or Do's and Don'ts
+        competitorUrl:
+          type: string
+          description: Optional competitor URL for gap analysis
       required:
         - targetKeyword
         - tone

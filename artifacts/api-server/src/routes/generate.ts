@@ -13,7 +13,7 @@ router.post("/generate", async (req, res) => {
     return;
   }
 
-  const { targetKeyword, secondaryKeywords, tone, primaryDensity, secondaryDensity, contentBrief } = parsed.data;
+  const { targetKeyword, secondaryKeywords, tone, primaryDensity, secondaryDensity, contentBrief, competitorUrl } = parsed.data;
 
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
@@ -38,6 +38,10 @@ router.post("/generate", async (req, res) => {
 
   const contentBriefSection = contentBrief?.trim()
     ? `\n\nCONTENT BRIEF (HIGHEST PRIORITY — these are the user's specific pointers, data points, and requirements. You MUST integrate ALL of them as the core factual foundation of the article):\n${contentBrief.trim()}`
+    : "";
+
+  const competitorSection = competitorUrl?.trim()
+    ? `\n\nCOMPETITOR GAP ANALYZER:\nThe user provided this competitor URL: ${competitorUrl.trim()}\nAssume the article below was scraped from that page if provided by the client. If a competitor article is available in the user brief or system context, identify the 3 most important missing points, then write a better version that includes those gaps. Prioritize Information Gain by out-covering the competitor with fresher examples, clearer structure, and more actionable specifics.`
     : "";
 
   const systemMessage = `[IDENTITY]
@@ -85,6 +89,7 @@ Primary Keyword: "${targetKeyword}"${secondaryKwLine}
 ${toneInstruction}
 
 STRICT TECHNICAL CONSTRAINT: The user has requested a Primary Keyword density of exactly ${effectivePrimaryDensity}% and a Secondary Keyword density of exactly ${effectiveSecondaryDensity}%. You must distribute these keywords naturally but precisely throughout the article to hit these targets.${contentBriefSection}
+${competitorSection}
 
 Mandatory deliverables (all must appear in the HTML output):
 1. <h1> title (max 60 chars, keyword-frontloaded)

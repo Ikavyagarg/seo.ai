@@ -42,6 +42,10 @@ export const GenerateContentBody = zod.object({
     .describe(
       "User-provided content brief with specific pointers, data points, or Do's and Don'ts",
     ),
+  competitorUrl: zod
+    .string()
+    .optional()
+    .describe("Optional competitor URL for gap analysis"),
 });
 
 export const GenerateContentResponse = zod.object({

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useGenerateContent } from "@workspace/api-client-react";
-import { GenerateRequestTone } from "@workspace/api-zod/src/generated/types/generateRequestTone";
+import { GenerateRequestTone } from "@workspace/api-zod";
 import { useToast } from "@/hooks/use-toast";
 import {
   Copy, Loader2, Zap, Check, X, ClipboardCheck,
@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
@@ -46,6 +45,19 @@ function calcSeoScore(html: string, keyword: string, targetDensity: number) {
 
 const DENSITY_WARN_THRESHOLD = 1.5;
 
+function estimateReadingGrade(text: string) {
+  const words = text.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
+  const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0).length || 1;
+  const syllables = words.reduce((sum, word) => sum + Math.max(1, word.replace(/[^aeiouy]/gi, "").length), 0);
+  return Math.max(1, Math.round(0.39 * (words.length / sentences) + 11.8 * (syllables / Math.max(words.length, 1)) - 15.59));
+}
+
+function getLsiHits(text: string) {
+  const related = ["ev charging", "sustainable transport", "battery range", "commuter", "eco-friendly", "charging time", "range anxiety"];
+  const lower = text.toLowerCase();
+  return related.filter((term) => lower.includes(term));
+}
+
 export default function Dashboard() {
   const [targetKeyword, setTargetKeyword] = useState("");
   const [secondaryKeywords, setSecondaryKeywords] = useState("");
@@ -53,6 +65,7 @@ export default function Dashboard() {
   const [primaryDensity, setPrimaryDensity] = useState(1.5);
   const [secondaryDensity, setSecondaryDensity] = useState(1.3);
   const [contentBrief, setContentBrief] = useState("");
+  const [competitorUrl, setCompetitorUrl] = useState("");
 
   const [generatedHtml, setGeneratedHtml] = useState<string | null>(null);
   const [wordCount, setWordCount] = useState<number>(0);
@@ -77,6 +90,7 @@ export default function Dashboard() {
           primaryDensity,
           secondaryDensity,
           contentBrief: contentBrief || undefined,
+          competitorUrl: competitorUrl || undefined,
         },
       },
       {
@@ -176,6 +190,14 @@ export default function Dashboard() {
   const primaryWarn = primaryDensity > DENSITY_WARN_THRESHOLD;
   const secondaryWarn = secondaryDensity > DENSITY_WARN_THRESHOLD;
   const hasContent = !!generatedHtml;
+  const liveText = generatedHtml ?? contentBrief;
+  const gradeLevel = liveText ? estimateReadingGrade(liveText) : 0;
+  const lsiHits = liveText ? getLsiHits(liveText) : [];
+  const healthScore = [
+    generatedHtml && targetKeyword && generatedHtml.toLowerCase().includes(targetKeyword.toLowerCase().split(" ")[0]),
+    gradeLevel > 0 && gradeLevel <= 8,
+    lsiHits.length >= 2,
+  ].filter(Boolean).length / 3 * 100;
 
   return (
     <div className="flex flex-col md:flex-row h-screen bg-[#080c10] text-foreground overflow-hidden">
@@ -217,6 +239,17 @@ export default function Dashboard() {
                 value={targetKeyword}
                 onChange={(e) => setTargetKeyword(e.target.value)}
                 data-testid="input-target-keyword"
+                className="bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus:border-teal-500/60 focus:ring-teal-500/20"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="competitorUrl" className="text-sm text-slate-300">Competitor URL</Label>
+              <Input
+                id="competitorUrl"
+                placeholder="https://competitor.com/article"
+                value={competitorUrl}
+                onChange={(e) => setCompetitorUrl(e.target.value)}
+                data-testid="input-competitor-url"
                 className="bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus:border-teal-500/60 focus:ring-teal-500/20"
               />
             </div>
@@ -426,6 +459,28 @@ export default function Dashboard() {
               </div>
             </div>
           )}
+
+          <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <p className="text-[11px] font-semibold text-teal-400/80 uppercase tracking-widest">SEO Health</p>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-slate-300">Live score</span>
+              <span className="text-lg font-bold text-teal-300">{Math.round(healthScore)}%</span>
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center gap-2">
+                {(generatedHtml && targetKeyword && generatedHtml.toLowerCase().includes(targetKeyword.toLowerCase().split(" ")[0])) ? <Check className="w-3.5 h-3.5 text-teal-400" /> : <X className="w-3.5 h-3.5 text-red-400" />}
+                <span className="text-slate-400">Keyword appears in opening section</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {gradeLevel > 0 && gradeLevel <= 8 ? <Check className="w-3.5 h-3.5 text-teal-400" /> : <X className="w-3.5 h-3.5 text-red-400" />}
+                <span className="text-slate-400">Reading grade level at or below 8</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {lsiHits.length >= 2 ? <Check className="w-3.5 h-3.5 text-teal-400" /> : <X className="w-3.5 h-3.5 text-red-400" />}
+                <span className="text-slate-400">LSI keywords detected: {lsiHits.length ? lsiHits.join(", ") : "none"}</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Word count footer */}

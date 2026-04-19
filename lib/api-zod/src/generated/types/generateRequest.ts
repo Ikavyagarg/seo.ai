@@ -20,4 +20,6 @@ export interface GenerateRequest {
   secondaryDensity?: number;
   /** User-provided content brief with specific pointers, data points, or Do's and Don'ts */
   contentBrief?: string;
+  /** Optional competitor URL for gap analysis */
+  competitorUrl?: string;
 }
