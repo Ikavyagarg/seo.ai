@@ -223,6 +223,7 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+
 }
 
 @layer utilities {
@@ -295,4 +296,39 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+}
+
+/* Key Takeaways box — styled for article prose output */
+.key-takeaways {
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  border-left: 3px solid #10b981;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.key-takeaways h3 {
+  color: #34d399;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.6rem 0;
+}
+
+.key-takeaways ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.key-takeaways ul li {
+  color: #94a3b8;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-bottom: 0.35rem;
+}
+
+.key-takeaways ul li::marker {
+  color: #10b981;
 }

@@ -46,6 +46,10 @@ export const GenerateContentBody = zod.object({
     .string()
     .optional()
     .describe("Optional competitor URL for gap analysis"),
+  targetWordCount: zod
+    .number()
+    .optional()
+    .describe("Target word count for the generated article (300–5000)"),
 });
 
 export const GenerateContentResponse = zod.object({

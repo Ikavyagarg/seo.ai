@@ -22,4 +22,6 @@ export interface GenerateRequest {
   contentBrief?: string;
   /** Optional competitor URL for gap analysis */
   competitorUrl?: string;
+  /** Target word count for the generated article (300–5000) */
+  targetWordCount?: number;
 }

@@ -91,6 +91,9 @@ components:
         competitorUrl:
           type: string
           description: Optional competitor URL for gap analysis
+        targetWordCount:
+          type: integer
+          description: Target word count for the generated article (300–5000)
       required:
         - targetKeyword
         - tone
